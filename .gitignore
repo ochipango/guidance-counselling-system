@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Database file (will be created on Render)
+database.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.local
+
+# Build files
+dist/
+build/

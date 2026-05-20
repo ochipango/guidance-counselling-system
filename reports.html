@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Reports - Guidance Teachers Database</title>
+    <link rel="stylesheet" href="reports.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📊 Monthly Reports</h1>
+                <div class="user-info">
+                    <span id="userName">Welcome</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Navigation -->
+            <nav class="breadcrumb">
+                <a href="dashboard.html">Dashboard</a> > Monthly Reports
+            </nav>
+
+            <!-- Actions Section -->
+            <section class="actions-section">
+                <button class="btn btn-primary" onclick="openAddReportModal()">+ Add New Report</button>
+                <button class="btn btn-secondary" onclick="exportToExcel()">📊 Export Excel</button>
+                <button class="btn btn-secondary" onclick="exportToPDF()">📄 Export PDF</button>
+                <button class="btn btn-secondary" onclick="printReports()">🖨️ Print</button>
+                <div class="filter-section">
+                    <select id="monthFilter" onchange="filterReports()">
+                        <option value="">All Months</option>
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                    <select id="yearFilter" onchange="filterReports()">
+                        <option value="">All Years</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                    <select id="teacherFilter" onchange="filterReports()">
+                        <option value="">All Guidance Teachers</option>
+                    </select>
+                    <select id="districtFilter" onchange="filterReports()">
+                        <option value="">All Districts</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Reports Overview Cards -->
+            <section class="overview-section">
+                <div class="overview-card">
+                    <h3 id="totalReports">0</h3>
+                    <p>Total Reports</p>
+                </div>
+                <div class="overview-card">
+                    <h3 id="totalPregnancies">0</h3>
+                    <p>Total Pregnancies Recorded</p>
+                </div>
+                <div class="overview-card">
+                    <h3 id="totalDropOuts">0</h3>
+                    <p>Total Drop Outs</p>
+                </div>
+                <div class="overview-card">
+                    <h3 id="totalCareerVocationalGuidance">0</h3>
+                    <p>Total Career/Vocational Guidance</p>
+                </div>
+                <div class="overview-card">
+                    <h3 id="totalEducationalGuidance">0</h3>
+                    <p>Total Educational Guidance</p>
+                </div>
+            </section>
+
+            <!-- Reports Table Section -->
+            <section class="table-section">
+                <h2>All Reports</h2>
+                <div class="table-wrapper">
+                    <table id="reportsTable" class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Year</th>
+                                <th>Guidance Teacher</th>
+                                <th>District</th>
+                                <th>Pregnancies</th>
+                                <th>Drop Outs</th>
+                                <th>Career/Vocational Guidance</th>
+                                <th>Social Guidance</th>
+                                <th>Personal Guidance</th>
+                                <th>Educational Guidance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsBody">
+                            <tr><td colspan="11" style="text-align: center; padding: 20px;">Loading reports...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Detailed View Section -->
+            <section class="detailed-section" id="detailedSection" style="display: none;">
+                <h2>Report Details</h2>
+                <div class="details-container" id="detailsContainer"></div>
+            </section>
+
+            <!-- Pregnancies According to Grades Module -->
+            <section class="pregnancy-grades-section" id="pregnancyGradesSection">
+                <div class="section-header">
+                    <h2>Pregnancies According to Grades</h2>
+                    <div class="pregnancy-filter-section">
+                        <select id="pregMonthFilter" onchange="loadPregnancyByGrades()">
+                            <option value="">All Months</option>
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                        <select id="pregYearFilter" onchange="loadPregnancyByGrades()">
+                            <option value="">All Years</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                        </select>
+                        <select id="pregDistrictFilter" onchange="loadPregnancyByGrades()">
+                            <option value="">All Districts</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pregnancy Summary Cards -->
+                <div class="pregnancy-summary-cards">
+                    <div class="preg-card preg-card-primary">
+                        <div class="preg-card-icon">P</div>
+                        <div class="preg-card-info">
+                            <h3 id="pregTotalPrimary">0</h3>
+                            <p>ECE &amp; Primary (ECE-G7)</p>
+                        </div>
+                    </div>
+                    <div class="preg-card preg-card-secondary">
+                        <div class="preg-card-icon">S</div>
+                        <div class="preg-card-info">
+                            <h3 id="pregTotalSecondary">0</h3>
+                            <p>Secondary (F1-F4)</p>
+                        </div>
+                    </div>
+                    <div class="preg-card preg-card-total">
+                        <div class="preg-card-icon">T</div>
+                        <div class="preg-card-info">
+                            <h3 id="pregGrandTotal">0</h3>
+                            <p>Total Pregnancies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Bar Chart -->
+                <div class="pregnancy-chart-container">
+                    <h3>Pregnancy Distribution by Grade</h3>
+                    <div class="preg-chart" id="pregChart"></div>
+                </div>
+
+                <!-- Pregnancy by Grades Table -->
+                <div class="table-wrapper">
+                    <table id="pregnancyGradesTable" class="reports-table pregnancy-grades-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Year</th>
+                                <th>Guidance Teacher</th>
+                                <th>District</th>
+                                <th>ECE</th>
+                                <th>G1</th>
+                                <th>G2</th>
+                                <th>G3</th>
+                                <th>G4</th>
+                                <th>G5</th>
+                                <th>G6</th>
+                                <th>G7</th>
+                                <th>F1</th>
+                                <th>F2</th>
+                                <th>F3</th>
+                                <th>F4</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pregnancyGradesBody">
+                            <tr><td colspan="17" style="text-align: center; padding: 20px;">Loading data...</td></tr>
+                        </tbody>
+                        <tfoot id="pregnancyGradesFoot">
+                            <tr class="pregnancy-totals-row">
+                                <td colspan="4"><strong>Grand Total</strong></td>
+                                <td id="footECE"><strong>0</strong></td>
+                                <td id="footGrade1"><strong>0</strong></td>
+                                <td id="footGrade2"><strong>0</strong></td>
+                                <td id="footGrade3"><strong>0</strong></td>
+                                <td id="footGrade4"><strong>0</strong></td>
+                                <td id="footGrade5"><strong>0</strong></td>
+                                <td id="footGrade6"><strong>0</strong></td>
+                                <td id="footGrade7"><strong>0</strong></td>
+                                <td id="footForm1"><strong>0</strong></td>
+                                <td id="footForm2"><strong>0</strong></td>
+                                <td id="footForm3"><strong>0</strong></td>
+                                <td id="footForm4"><strong>0</strong></td>
+                                <td id="footGrandTotal"><strong>0</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Add New Report</h2>
+            <form id="reportForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reportMonth">Month *</label>
+                        <select id="reportMonth" required>
+                            <option value="">Select Month</option>
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportYear">Year *</label>
+                        <input type="number" id="reportYear" min="2020" max="2030" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportDistrict">District *</label>
+                        <select id="reportDistrict" required>
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+                <div class="form-group">
+                    <label for="reportTeacher">Guidance Teacher *</label>
+                    <select id="reportTeacher" required>
+                        <option value="">Select Guidance Teacher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportSchool">School Name *</label>
+                    <input type="text" id="reportSchool" placeholder="Enter School Name" required>
+                </div>
+            </div>
+
+            <div class="form-section-title">School Data</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="maleTeachers">Number of Male Teachers</label>
+                    <input type="number" id="maleTeachers" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="femaleTeachers">Number of Female Teachers</label>
+                    <input type="number" id="femaleTeachers" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="totalTeachers">Total Teachers</label>
+                    <input type="number" id="totalTeachers" min="0" value="0" readonly style="background-color: #f0f0f0;">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="totalBoysEnrolled">Total Boys Enrolled</label>
+                    <input type="number" id="totalBoysEnrolled" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="totalGirlsEnrolled">Total Girls Enrolled</label>
+                    <input type="number" id="totalGirlsEnrolled" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="totalEnrollment">Total Enrollment</label>
+                    <input type="number" id="totalEnrollment" min="0" value="0" readonly style="background-color: #f0f0f0;">
+                </div>
+            </div>
+
+            <div class="form-section-title">Pregnancies Recorded</div>
+                <div class="form-subsection-title">ECE &amp; Primary</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pregnanciesECE">ECE</label>
+                        <input type="number" id="pregnanciesECE" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade1">Grade 1</label>
+                        <input type="number" id="pregnanciesGrade1" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade2">Grade 2</label>
+                        <input type="number" id="pregnanciesGrade2" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade3">Grade 3</label>
+                        <input type="number" id="pregnanciesGrade3" min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pregnanciesGrade4">Grade 4</label>
+                        <input type="number" id="pregnanciesGrade4" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade5">Grade 5</label>
+                        <input type="number" id="pregnanciesGrade5" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade6">Grade 6</label>
+                        <input type="number" id="pregnanciesGrade6" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesGrade7">Grade 7</label>
+                        <input type="number" id="pregnanciesGrade7" min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-subsection-title">Secondary</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pregnanciesForm1">Form 1</label>
+                        <input type="number" id="pregnanciesForm1" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesForm2">Form 2</label>
+                        <input type="number" id="pregnanciesForm2" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesForm3">Form 3</label>
+                        <input type="number" id="pregnanciesForm3" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="pregnanciesForm4">Form 4</label>
+                        <input type="number" id="pregnanciesForm4" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-section-title">Drop Outs</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dropOutsBoys">Drop Outs - Boys</label>
+                        <input type="number" id="dropOutsBoys" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="dropOutsGirls">Drop Outs - Girls</label>
+                        <input type="number" id="dropOutsGirls" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-section-title">Career/Vocational Guidance Sessions</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="careerVocationalGuidance">Career/Vocational Guidance Held</label>
+                        <input type="number" id="careerVocationalGuidance" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="careerVocationalBoys">Career/Vocational Guidance - Boys</label>
+                        <input type="number" id="careerVocationalBoys" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="careerVocationalGirls">Career/Vocational Guidance - Girls</label>
+                        <input type="number" id="careerVocationalGirls" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="socialGuidance">Social Guidance Held</label>
+                        <input type="number" id="socialGuidance" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="socialBoys">Social Guidance - Boys</label>
+                        <input type="number" id="socialBoys" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="socialGirls">Social Guidance - Girls</label>
+                        <input type="number" id="socialGirls" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="personalGuidance">Personal Guidance Held</label>
+                        <input type="number" id="personalGuidance" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="personalBoys">Personal Guidance - Boys</label>
+                        <input type="number" id="personalBoys" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="personalGirls">Personal Guidance - Girls</label>
+                        <input type="number" id="personalGirls" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="educationalGuidance">Educational Guidance Held</label>
+                        <input type="number" id="educationalGuidance" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="educationalBoys">Educational Guidance - Boys</label>
+                        <input type="number" id="educationalBoys" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="educationalGirls">Educational Guidance - Girls</label>
+                        <input type="number" id="educationalGirls" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Report Modal -->
+    <div id="viewReportModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeViewModal()">&times;</span>
+            <h2>Report Details</h2>
+            <div id="reportDetails"></div>
+            <!-- Feedback Section -->
+            <div id="feedbackSection" class="feedback-section">
+                <h4>Administrator Feedback</h4>
+                <div id="feedbackContainer"></div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="editReport()">Edit</button>
+                <button class="btn btn-danger" onclick="deleteCurrentReport()">Delete</button>
+                <button id="sendFeedbackBtn" class="btn btn-feedback" onclick="openFeedbackForm()" style="display:none;">Send Feedback</button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFeedbackModal()">&times;</span>
+            <h2>Send Feedback to Coordinator</h2>
+            <form onsubmit="event.preventDefault(); submitFeedback();">
+                <div class="form-group">
+                    <label for="feedbackMessage">Feedback Message *</label>
+                    <textarea id="feedbackMessage" rows="5" required placeholder="Enter your feedback about this report..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Send Feedback</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="reports.js"></script>
+</body>
+</html>

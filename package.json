@@ -1,0 +1,25 @@
+{
+  "name": "guidance-counselling-system",
+  "version": "1.0.0",
+  "description": "Guidance Teachers Management System for Western Province, Zambia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/guidance-counselling-system.git"
+  },
+  "keywords": ["education", "guidance", "counselling", "zambia"],
+  "author": "Your Name",
+  "license": "MIT"
+}

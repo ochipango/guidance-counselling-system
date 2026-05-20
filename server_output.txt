@@ -1,0 +1,2 @@
+✓ Server running on http://localhost:3000
+✓ Database: C:\Users\MWANDI DGCC\Desktop\Coding\database.json

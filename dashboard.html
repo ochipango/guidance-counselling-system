@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Guidance Teachers Database</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📚 Guidance Teachers Management System</h1>
+                <div class="user-info">
+                    <span id="userName">Welcome</span>
+                    <a href="reports.html" class="nav-link">Reports</a>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Actions Section -->
+            <section class="actions-section">
+                <button class="btn btn-primary" onclick="openAddTeacherModal()">+ Add New Teacher</button>
+                <button class="btn btn-secondary" onclick="refreshTeachers()">🔄 Refresh</button>
+                <input type="text" id="searchInput" class="search-box" placeholder="Search teachers by name, email, or school...">
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats-section">
+                <div class="stat-card">
+                    <h3 id="totalTeachers">0</h3>
+                    <p>Total Teachers</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalSpecializations">0</h3>
+                    <p>Specializations</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalSchools">0</h3>
+                    <p>Schools</p>
+                </div>
+            </section>
+
+            <!-- Teachers Table Section -->
+            <section class="table-section">
+                <h2>All Guidance Teachers</h2>
+                <div class="table-wrapper">
+                    <table id="teachersTable" class="teachers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>School</th>
+                                <th>Phone</th>
+                                <th>Qualification</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersBody">
+                            <tr><td colspan="8" style="text-align: center; padding: 20px;">Loading teachers...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- User Management Section (Administrator Only) -->
+            <section id="userManagementSection" class="table-section" style="display:none;">
+                <h2>User Management</h2>
+                <div class="user-actions" style="margin-bottom: 15px;">
+                    <button class="btn btn-primary" onclick="openAddUserModal('coordinator')">+ Add Coordinator</button>
+                    <button class="btn btn-primary" onclick="openAddUserModal('teacher')">+ Add Guidance Teacher</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="usersTable" class="teachers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>District</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody">
+                            <tr><td colspan="7" style="text-align: center; padding: 20px;">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Teacher Modal -->
+    <div id="teacherModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Add New Teacher</h2>
+            <form id="teacherForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone">
+                </div>
+                <div class="form-group">
+                    <label for="school">School</label>
+                    <input type="text" id="school">
+                </div>
+                <div class="form-group">
+                    <label for="qualification">Qualification</label>
+                    <input type="text" id="qualification">
+                </div>
+                <div class="form-group">
+                    <label for="district">District</label>
+                    <select id="district">
+                        <option value="">Select District</option>
+                        <option value="Kalabo">Kalabo</option>
+                        <option value="Kaoma">Kaoma</option>
+                        <option value="Lukulu">Lukulu</option>
+                        <option value="Mongu">Mongu</option>
+                        <option value="Senanga">Senanga</option>
+                        <option value="Sesheke">Sesheke</option>
+                        <option value="Shangombo">Shangombo</option>
+                        <option value="Sioma">Sioma</option>
+                        <option value="Nalolo">Nalolo</option>
+                        <option value="Mwandi">Mwandi</option>
+                        <option value="Mulobezi">Mulobezi</option>
+                        <option value="Nkeyema">Nkeyema</option>
+                        <option value="Luampa">Luampa</option>
+                        <option value="Limulunga">Limulunga</option>
+                        <option value="Mitete">Mitete</option>
+                        <option value="Sikongo">Sikongo</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Teacher</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Teacher Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content modal-details">
+            <span class="close" onclick="closeDetailsModal()">&times;</span>
+            <h2 id="detailsName"></h2>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <strong>Email:</strong>
+                    <p id="detailsEmail"></p>
+                </div>
+                <div class="detail-item">
+                    <strong>Phone:</strong>
+                    <p id="detailsPhone"></p>
+                </div>
+                <div class="detail-item">
+                    <strong>School:</strong>
+                    <p id="detailsSchool"></p>
+                </div>
+                <div class="detail-item">
+                    <strong>Qualification:</strong>
+                    <p id="detailsQualification"></p>
+                </div>
+                <div class="detail-item">
+                    <strong>District:</strong>
+                    <p id="detailsDistrict"></p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="editCurrentTeacher()">Edit</button>
+                <button class="btn btn-secondary" onclick="closeDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUserModal()">&times;</span>
+            <h2 id="userModalTitle">Add New User</h2>
+            <form id="userForm" onsubmit="handleUserFormSubmit(event)">
+                <div class="form-group">
+                    <label for="userRole">Role *</label>
+                    <select id="userRole" required onchange="onUserRoleChange()">
+                        <option value="">Select Role</option>
+                        <option value="coordinator">Coordinator</option>
+                        <option value="teacher">Guidance Teacher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="userName">Full Name *</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label for="userUsername">Username *</label>
+                    <input type="text" id="userUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword">Password *</label>
+                    <input type="password" id="userPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">Email</label>
+                    <input type="email" id="userEmail">
+                </div>
+                <!-- District field (shown for coordinators only) -->
+                <div class="form-group" id="userDistrictGroup" style="display:none;">
+                    <label for="userDistrict">District *</label>
+                    <select id="userDistrict">
+                        <option value="">Select District</option>
+                        <option value="Kalabo">Kalabo</option>
+                        <option value="Kaoma">Kaoma</option>
+                        <option value="Lukulu">Lukulu</option>
+                        <option value="Mongu">Mongu</option>
+                        <option value="Senanga">Senanga</option>
+                        <option value="Sesheke">Sesheke</option>
+                        <option value="Shangombo">Shangombo</option>
+                        <option value="Sioma">Sioma</option>
+                        <option value="Nalolo">Nalolo</option>
+                        <option value="Mwandi">Mwandi</option>
+                        <option value="Mulobezi">Mulobezi</option>
+                        <option value="Nkeyema">Nkeyema</option>
+                        <option value="Luampa">Luampa</option>
+                        <option value="Limulunga">Limulunga</option>
+                        <option value="Mitete">Mitete</option>
+                        <option value="Sikongo">Sikongo</option>
+                    </select>
+                </div>
+                <!-- Teacher-specific fields (shown for teachers only) -->
+                <div id="teacherFields" style="display:none;">
+                    <div class="form-group">
+                        <label for="teacherPhone">Phone</label>
+                        <input type="tel" id="teacherPhone">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherSchool">School</label>
+                        <input type="text" id="teacherSchool">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherQualification">Qualification</label>
+                        <input type="text" id="teacherQualification">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save User</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
